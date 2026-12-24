@@ -1,0 +1,480 @@
+{
+ "grid_without": [
+  [
+   -30.75,
+   0.5,
+   0.0
+  ],
+  [
+   5.04,
+   0.5,
+   0.005
+  ],
+  [
+   5.04,
+   0.5,
+   0.01
+  ],
+  [
+   4.24,
+   0.5,
+   0.02
+  ],
+  [
+   -2.47,
+   0.5,
+   0.05
+  ],
+  [
+   -14.03,
+   1.0,
+   0.0
+  ],
+  [
+   8.29,
+   1.0,
+   0.005
+  ],
+  [
+   8.15,
+   1.0,
+   0.01
+  ],
+  [
+   10.15,
+   1.0,
+   0.02
+  ],
+  [
+   9.21,
+   1.0,
+   0.05
+  ],
+  [
+   -5.09,
+   1.5,
+   0.0
+  ],
+  [
+   8.54,
+   1.5,
+   0.005
+  ],
+  [
+   7.99,
+   1.5,
+   0.01
+  ],
+  [
+   10.25,
+   1.5,
+   0.02
+  ],
+  [
+   11.25,
+   1.5,
+   0.05
+  ],
+  [
+   -3.45,
+   2.0,
+   0.0
+  ],
+  [
+   3.88,
+   2.0,
+   0.005
+  ],
+  [
+   3.04,
+   2.0,
+   0.01
+  ],
+  [
+   7.86,
+   2.0,
+   0.02
+  ],
+  [
+   10.92,
+   2.0,
+   0.05
+  ],
+  [
+   -2.03,
+   2.5,
+   0.0
+  ],
+  [
+   2.81,
+   2.5,
+   0.005
+  ],
+  [
+   2.68,
+   2.5,
+   0.01
+  ],
+  [
+   4.4,
+   2.5,
+   0.02
+  ],
+  [
+   7.84,
+   2.5,
+   0.05
+  ]
+ ],
+ "grid_with": [
+  [
+   21.82,
+   0.5,
+   0.0
+  ],
+  [
+   21.75,
+   0.5,
+   0.005
+  ],
+  [
+   19.65,
+   0.5,
+   0.01
+  ],
+  [
+   15.46,
+   0.5,
+   0.02
+  ],
+  [
+   7.59,
+   0.5,
+   0.05
+  ],
+  [
+   34.9,
+   1.0,
+   0.0
+  ],
+  [
+   33.31,
+   1.0,
+   0.005
+  ],
+  [
+   32.69,
+   1.0,
+   0.01
+  ],
+  [
+   27.24,
+   1.0,
+   0.02
+  ],
+  [
+   20.56,
+   1.0,
+   0.05
+  ],
+  [
+   35.83,
+   1.5,
+   0.0
+  ],
+  [
+   36.16,
+   1.5,
+   0.005
+  ],
+  [
+   34.61,
+   1.5,
+   0.01
+  ],
+  [
+   29.79,
+   1.5,
+   0.02
+  ],
+  [
+   24.49,
+   1.5,
+   0.05
+  ],
+  [
+   36.05,
+   2.0,
+   0.0
+  ],
+  [
+   33.63,
+   2.0,
+   0.005
+  ],
+  [
+   29.45,
+   2.0,
+   0.01
+  ],
+  [
+   26.64,
+   2.0,
+   0.02
+  ],
+  [
+   23.47,
+   2.0,
+   0.05
+  ],
+  [
+   24.86,
+   2.5,
+   0.0
+  ],
+  [
+   24.99,
+   2.5,
+   0.005
+  ],
+  [
+   21.69,
+   2.5,
+   0.01
+  ],
+  [
+   22.21,
+   2.5,
+   0.02
+  ],
+  [
+   17.83,
+   2.5,
+   0.05
+  ]
+ ],
+ "chosen": {
+  "without": {
+   "blind": true,
+   "edge": 1.5,
+   "lean": 0.05
+  },
+  "with": {
+   "blind": false,
+   "edge": 1.5,
+   "lean": 0.005
+  }
+ },
+ "thresholds": [
+  [
+   1.5,
+   -73.71,
+   268.5
+  ],
+  [
+   2,
+   -15.25,
+   88.0
+  ],
+  [
+   2.5,
+   -3.19,
+   23.0
+  ],
+  [
+   3,
+   -0.8,
+   5.2
+  ],
+  [
+   3.5,
+   -0.07,
+   0.3
+  ]
+ ],
+ "test": {
+  "hold": {
+   "per_day": 0.16,
+   "plus_minus": 0.94,
+   "worst_day": -13.84,
+   "best_day": 9.23,
+   "winning_days": 50,
+   "days": 100,
+   "trades_per_day": 2.0,
+   "fees_per_day": 0.04
+  },
+  "trend": {
+   "per_day": -31.36,
+   "plus_minus": 1.24,
+   "worst_day": -49.24,
+   "best_day": -18.31,
+   "winning_days": 0,
+   "days": 100,
+   "trades_per_day": 141.9,
+   "fees_per_day": 2.84
+  },
+  "random": {
+   "per_day": -3.7,
+   "plus_minus": 0.27,
+   "worst_day": -6.94,
+   "best_day": -0.78,
+   "winning_days": 0,
+   "days": 100,
+   "trades_per_day": 21.5,
+   "fees_per_day": 0.43
+  },
+  "impatient": {
+   "per_day": -3.25,
+   "plus_minus": 0.4,
+   "worst_day": -8.92,
+   "best_day": 1.4,
+   "winning_days": 2,
+   "days": 100,
+   "trades_per_day": 22.6,
+   "fees_per_day": 0.45
+  },
+  "patient_blind": {
+   "per_day": 11.09,
+   "plus_minus": 0.47,
+   "worst_day": 6.64,
+   "best_day": 18.28,
+   "winning_days": 100,
+   "days": 100,
+   "trades_per_day": 618.1,
+   "fees_per_day": 4.98
+  },
+  "patient_ai": {
+   "per_day": 36.92,
+   "plus_minus": 2.09,
+   "worst_day": 8.39,
+   "best_day": 67.86,
+   "winning_days": 100,
+   "days": 100,
+   "trades_per_day": 656.9,
+   "fees_per_day": 5.25
+  }
+ },
+ "impatient_trades": {
+  "round_trips": 1132,
+  "right": 0.83,
+  "moved_cents": 4.12,
+  "cost_cents": 7.0
+ },
+ "forecast_adds": {
+  "per_day": 25.83,
+  "better_days": 99,
+  "plus_minus": 2.13
+ },
+ "stress": {
+  "fees five times higher": {
+   "with": {
+    "per_day": 15.92,
+    "plus_minus": 2.04,
+    "worst_day": -10.86,
+    "best_day": 46.86,
+    "winning_days": 98,
+    "days": 100,
+    "trades_per_day": 656.9,
+    "fees_per_day": 26.25
+   },
+   "without": {
+    "per_day": -8.82,
+    "plus_minus": 0.46,
+    "worst_day": -14.81,
+    "best_day": -3.02,
+    "winning_days": 0,
+    "days": 100,
+    "trades_per_day": 618.1,
+    "fees_per_day": 24.88
+   }
+  },
+  "no informed traders": {
+   "with": {
+    "per_day": 9.65,
+    "plus_minus": 0.79,
+    "worst_day": 0.08,
+    "best_day": 23.68,
+    "winning_days": 100,
+    "days": 100,
+    "trades_per_day": 297.7,
+    "fees_per_day": 2.42
+   },
+   "without": {
+    "per_day": 6.54,
+    "plus_minus": 0.24,
+    "worst_day": 3.55,
+    "best_day": 8.96,
+    "winning_days": 100,
+    "days": 100,
+    "trades_per_day": 292.7,
+    "fees_per_day": 2.39
+   }
+  },
+  "three times as many informed": {
+   "with": {
+    "per_day": 61.95,
+    "plus_minus": 2.37,
+    "worst_day": 27.28,
+    "best_day": 96.95,
+    "winning_days": 100,
+    "days": 100,
+    "trades_per_day": 1363.0,
+    "fees_per_day": 10.67
+   },
+   "without": {
+    "per_day": 18.45,
+    "plus_minus": 0.69,
+    "worst_day": 11.7,
+    "best_day": 31.05,
+    "winning_days": 100,
+    "days": 100,
+    "trades_per_day": 1312.0,
+    "fees_per_day": 10.4
+   }
+  },
+  "forecast arrives 5 steps late": {
+   "with": {
+    "per_day": 22.34,
+    "plus_minus": 1.8,
+    "worst_day": 1.44,
+    "best_day": 45.57,
+    "winning_days": 100,
+    "days": 100,
+    "trades_per_day": 673.0,
+    "fees_per_day": 5.41
+   },
+   "without": {
+    "per_day": 11.09,
+    "plus_minus": 0.47,
+    "worst_day": 6.64,
+    "best_day": 18.28,
+    "winning_days": 100,
+    "days": 100,
+    "trades_per_day": 618.1,
+    "fees_per_day": 4.98
+   }
+  },
+  "forecast arrives 20 steps late": {
+   "with": {
+    "per_day": 12.12,
+    "plus_minus": 1.79,
+    "worst_day": -11.98,
+    "best_day": 35.99,
+    "winning_days": 93,
+    "days": 100,
+    "trades_per_day": 715.4,
+    "fees_per_day": 5.64
+   },
+   "without": {
+    "per_day": 11.09,
+    "plus_minus": 0.47,
+    "worst_day": 6.64,
+    "best_day": 18.28,
+    "winning_days": 100,
+    "days": 100,
+    "trades_per_day": 618.1,
+    "fees_per_day": 4.98
+   }
+  }
+ }
+}

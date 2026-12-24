@@ -1,0 +1,7 @@
+bot,profit_per_day,middle_day,worst_day,winning_days,fees_per_day,profit_per_unit_of_risk
+patient_ai,36.92,36.08,8.39,100,5.25,3.46
+patient_blind,11.09,10.85,6.64,100,4.98,4.64
+hold,0.16,0.01,-13.84,50,0.04,0.03
+impatient,-3.25,-3.13,-8.92,2,0.45,-1.6
+random,-3.7,-3.63,-6.94,0,0.43,-2.73
+trend,-31.36,-32.2,-49.24,0,2.84,-4.97

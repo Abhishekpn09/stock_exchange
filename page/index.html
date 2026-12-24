@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stock exchange with an AI trading bot</title>
+<meta name="claude:search" content="Trade against an AI bot on a small stock exchange that runs in the browser: live order book, price chart, buy now or wait with an offer. Below are the results of 100 simulated test days, why the first bot lost money although it guessed right, who earns and who pays, and the SQL behind it. Pale steel background, blue buyers and orange sellers. Also: market making simulation, limit order book project.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#e9eef2;--ink:#0f1f2e;--soft:#4a5b6b;--w:#fff;--buy:#0b57d0;--sell:#c8420a;--bot:#6b2fb3;--rule:#0f1f2e22;--grey:#8b9aa8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.06;letter-spacing:-.022em;margin:0;text-wrap:balance}h1{font-size:clamp(32px,4.4vw,58px)}h2{font-size:clamp(28px,3.2vw,40px)}p{margin:0;max-width:62ch}
+.wrap{max-width:1280px;margin:auto;padding-inline:max(16px,3.4vw)}
+button{font:600 17px/1.15 "Schibsted Grotesk",Arial,sans-serif;color:var(--ink);background:var(--w);border:2px solid var(--ink);border-radius:8px;min-height:46px;padding:7px 14px;cursor:pointer}
+button small{display:block;font-weight:400;font-size:14px}button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--w)}:focus-visible{outline:3px solid var(--bot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<style>
+#head{padding-block:28px 18px;display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between}#head p{max-width:48ch;color:var(--soft)}
+#floor{display:grid;grid-template-columns:300px minmax(0,1fr) 300px;gap:14px;align-items:stretch}
+.pane{background:var(--w);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.pane h2{font-size:19px;letter-spacing:-.01em}canvas{display:block;width:100%}
+#book{height:540px}#chart{height:330px}#money{height:110px}
+.k{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.k span{color:var(--soft)}.big{font-size:38px;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.b{background:var(--buy);border-color:var(--buy);color:#fff}.s{background:var(--sell);border-color:var(--sell);color:#fff}.bl{border-color:var(--buy);color:var(--buy)}.sl{border-color:var(--sell);color:var(--sell)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#msg{min-height:3.1em}
+#you{color:var(--ink)}#botp{color:var(--bot)}
+@media(max-width:1080px){#floor{grid-template-columns:minmax(0,1fr) 280px}#floor>.pane:first-child{order:3;grid-column:1/-1}#book{height:380px}}
+@media(max-width:720px){#floor{display:flex;flex-direction:column}#floor>.pane:first-child{order:3}#chart{height:230px}#money{height:90px}}
+</style>
+<div class="wrap" id="head"><h1>Can you beat the trading bot?</h1><p>You and the bot trade the same made-up share against 4 kinds of simulated traders. One round takes about 2 minutes. No real money, no real prices.</p></div>
+<div class="wrap" id="floor">
+  <div class="pane"><h2>Who is waiting?</h2><canvas id="book" role="img" aria-label="Order book: offers to sell above, offers to buy below"></canvas></div>
+  <div class="pane">
+    <div class="k"><div><span>Price</span><div class="big" id="px">100.00</div></div><div style="text-align:right"><span>Bot expects next</span><div class="big" id="fc" style="color:var(--bot)">–</div></div></div>
+    <canvas id="chart" role="img" aria-label="Price over the round with your trades and the bot's trades"></canvas>
+    <canvas id="money" role="img" aria-label="Your profit and the bot's profit over the round"></canvas>
+    <div class="row"><button id="go" aria-pressed="true">Start</button><button class="sp" data-s="1" aria-pressed="true">Normal</button><button class="sp" data-s="4" aria-pressed="false">Fast</button><button id="new">New round</button><span id="left"></span></div>
+  </div>
+  <div class="pane">
+    <div class="k"><div><span>You</span><div class="big" id="you">0.00</div></div><div style="text-align:right"><span>AI bot</span><div class="big" id="botp">0.00</div></div></div>
+    <div class="k"><span>You own</span><b id="own">0 shares</b></div><div class="k"><span>Bot owns</span><b id="bown">0 shares</b></div>
+    <div class="acts">
+      <button class="b" id="bn">Buy now<small id="bnp"></small></button><button class="s" id="sn">Sell now<small id="snp"></small></button>
+      <button class="bl" id="bw">Wait to buy<small id="bwp"></small></button><button class="sl" id="sw">Wait to sell<small id="swp"></small></button>
+    </div>
+    <button id="cx">Take back my offers</button>
+    <p id="msg" aria-live="polite">Every click is 10 shares. "Now" costs more, "wait" is cheaper but may never happen.</p>
+  </div>
+</div>
+
+<style>
+.band{padding-block:clamp(40px,5.5vw,76px)}.white{background:var(--w)}.blue{background:var(--buy);color:#fff}.dark{background:var(--ink);color:var(--w)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:28px clamp(28px,5vw,76px);align-items:start}.two p{margin-top:14px}
+.bars{display:grid;gap:12px}.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.bar i{grid-column:1/-1;height:18px;position:relative;background:var(--rule)}.bar i b{position:absolute;top:0;bottom:0;background:var(--c);left:var(--l);width:var(--wd)}
+#dots{height:320px}pre{margin:0;overflow-x:auto;font:15px/1.6 ui-monospace,Menlo,monospace;color:#b9d4ff}
+table{border-collapse:collapse;width:100%}td,th{padding:9px 8px 9px 0;border-bottom:1px solid var(--rule);text-align:left;font-weight:400}th{font-weight:600}td+td,th+th{text-align:right;white-space:nowrap}
+.tw{overflow-x:auto}
+</style>
+<section class="band white" style="margin-top:32px"><div class="wrap two"><div><h2>Mostly right, and still losing</h2><p id="t1"></p><p id="t2"></p></div><div class="bars" id="cmp"></div></div></section>
+<section class="band"><div class="wrap two"><div><h2>100 days it had never seen</h2><p id="t3"></p><p id="t3b"></p></div><canvas id="dots" role="img" aria-label="Profit of three bots on each of 100 test days"></canvas></div></section>
+<section class="band white"><div class="wrap two"><div><h2>Somebody has to pay</h2><p id="t4"></p></div><div class="bars" id="who"></div></div></section>
+<section class="band"><div class="wrap two"><div><h2>Trying to break it</h2><p>The same two patient bots on the same 100 days, but in a changed market. Nothing was tuned again.</p><p id="t5"></p></div><div class="tw"><table id="st"></table></div></div></section>
+<section class="band dark"><div class="wrap two"><div><h2>What the forecast looks at</h2><p>One SQL query turns the order book into seven clues: who is waiting, how wide the gap is, where the price came from and who was in a hurry.</p><p id="t6"></p></div>
+<pre><code>SELECT day, step,
+  (bid_shares - ask_shares)
+    / (bid_shares + ask_shares) AS imbalance,
+  mid - lag(mid, 50) OVER w     AS move_50,
+  sum(net_flow) OVER (w ROWS BETWEEN
+    49 PRECEDING AND CURRENT ROW) AS flow_50,
+  lead(mid, 50) OVER w - mid    AS target
+FROM mids
+WINDOW w AS (PARTITION BY day ORDER BY step)</code></pre></div></section>
+<section class="band white"><div class="wrap two"><div><h2>What this does not show</h2></div><div><p style="margin-top:0">The traders are simulated and follow simple habits. In a real market the bot would compete with faster professionals for the same small profits, and habits change. So these numbers say nothing about real shares, and this is not investment advice.</p><p>The code, the tests and every query are on <a href="https://github.com/Abhishekpn09/stock_exchange" style="color:var(--buy)">GitHub</a>.</p></div></div></section>
+
+<script src="data.js"></script>
+<script src="market.js"></script>
+<script>
+const D=window.DATA,$=i=>document.getElementById(i),C=getComputedStyle(document.documentElement),col=n=>C.getPropertyValue('--'+n).trim();
+const INK=col('ink'),SOFT=col('soft'),BUYC=col('buy'),SELLC=col('sell'),BOTC=col('bot'),RULE='#0f1f2e22',F='"Schibsted Grotesk",Arial,sans-serif';
+const eur=c=>(c/100).toFixed(2),sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2);
+class You extends Bot{
+  constructor(){super(YOU);this.quotes=[];this.seen=0}
+  collect(day){const tr=day.ex.trades;let got=0;for(;this.seen<tr.length;this.seen++){const [p,q,tk,mk,,st]=tr[this.seen];if(mk!==YOU)continue;this.position-=tk*q;this.cash+=tk*p*q-FEE*q;this.fees+=FEE*q;this.actions.push([st,-tk,q,p]);got+=-tk*q;last=p}
+    if(got)say(`Somebody took your offer: you ${got>0?'bought':'sold'} ${Math.abs(got)} at ${eur(last)}.`);this.quotes=this.quotes.filter(q=>day.ex.orders.has(q))}
+  act(day,n){this.collect(day);if(n%10===0)this.curve.push([n,this.profit(day)])}
+  cancel(day){this.quotes.forEach(q=>day.ex.cancel(q));this.quotes=[]}
+  close(day){this.collect(day);this.cancel(day);super.close(day)}
+}
+let day,you,bot,on=false,speed=1,acc=0,prev=0,last=0;const WARM=200,LEN=2000;
+const say=s=>$('msg').textContent=s;
+function fresh(seed){
+  day=new Day(seed,[],LEN);while(day.n<WARM)day.step();
+  you=new You();bot=new PatientBot(D.model,{edge:D.chosen.with.edge,lean:D.chosen.with.lean});you.seen=bot.seen=day.ex.trades.length;day.bots=[you,bot];
+  on=false;$('go').textContent='Start';$('go').disabled=false;draw()}
+const room=side=>side*you.position+(you.quotes.reduce((s,q)=>{const o=day.ex.orders.get(q);return s+(o&&o.side===side?o.shares:0)},0))<=40;
+function now(side){if(day.n>=LEN)return;you.collect(day);if(!room(side))return say('That is the limit: at most 50 shares either way, same as the bot.');
+  const hit=you.quotes.find(q=>{const o=day.ex.orders.get(q);return o&&o.side===-side});if(hit)you.cancel(day);
+  you.trade(day,day.n-1,side,10);const a=you.actions[you.actions.length-1];say(`You ${side>0?'bought':'sold'} ${a[2]} at ${eur(a[3])}, right away.`);draw()}
+function wait(side){if(day.n>=LEN)return;you.collect(day);if(!room(side))return say('That is the limit: at most 50 shares either way, same as the bot.');
+  const p=day.ex.best[side],q=day.ex.limit(side,p,10,YOU);if(q)you.quotes.push(q);say(`Your offer to ${side>0?'buy':'sell'} 10 at ${eur(p)} is in the queue.`);draw()}
+$('bn').onclick=()=>now(1);$('sn').onclick=()=>now(-1);$('bw').onclick=()=>wait(1);$('sw').onclick=()=>wait(-1);
+$('cx').onclick=()=>{you.cancel(day);say('Your offers are gone.');draw()};
+$('go').onclick=()=>{on=!on;$('go').textContent=on?'Pause':'Go on';if(on){prev=0;requestAnimationFrame(tick)}};
+$('new').onclick=()=>{fresh((Math.random()*1e9)|0);say('A new day, new prices.')};
+document.querySelectorAll('.sp').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll('.sp').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+function tick(ts){if(!on)return;if(prev)acc+=Math.min(.1,(ts-prev)/1000)*15*speed;prev=ts;let m=false;
+  while(acc>=1&&day.n<LEN){day.step();acc--;m=true}
+  if(day.n>=LEN){you.close(day);bot.close(day);on=false;$('go').textContent='Finished';$('go').disabled=true;const a=you.cash,b=bot.cash;
+    say(a>b?`You win! ${sg(a/100)} against ${sg(b/100)}.`:a>0?`You made a profit of ${sg(a/100)}, but the bot made ${sg(b/100)}.`:`The bot wins: ${sg(b/100)} against your ${sg(a/100)}. Try waiting instead of buying now.`);draw();return}
+  if(m)draw();requestAnimationFrame(tick)}
+function ctx(id){const c=$(id),r=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);return[g,w,h]}
+const txt=(g,s,x,y,z,c,al='left',wt=400)=>{g.font=`${wt} ${z}px ${F}`;g.fillStyle=c;g.textAlign=al;g.fillText(s,x,y)};
+function draw(){
+  const ex=day.ex,done=day.n>=LEN,y=done?you.cash:you.profit(day),b=done?bot.cash:bot.profit(day);
+  $('px').textContent=eur(ex.mid);$('you').textContent=sg(y/100);$('botp').textContent=sg(b/100);$('own').textContent=you.position+' shares';$('bown').textContent=bot.position+' shares';
+  const g0=done?0:forecast(D.model,day.rows);$('fc').textContent=Math.abs(g0)<.4?'no change':(g0>0?'▲ ':'▼ ')+Math.abs(g0).toFixed(1)+' cents';
+  $('bnp').textContent='pay '+eur(ex.ask);$('snp').textContent='get '+eur(ex.bid);$('bwp').textContent='at '+eur(ex.bid);$('swp').textContent='at '+eur(ex.ask);
+  $('cx').disabled=!you.quotes.length||done;['bn','sn','bw','sw'].forEach(i=>$(i).disabled=done);
+  const s=Math.max(0,Math.round((LEN-day.n)/15/speed));$('left').textContent=done?'':`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} left`;
+  book();chart();money()}
+function own(side,p,who){let s=0;for(const o of day.ex.levels[side].get(p)||[])if(o.owner===who)s+=o.shares;return s}
+function book(){
+  const [g,w,h]=ctx('book'),ex=day.ex,n=Math.floor((h-46)/2/24),rh=24,mx=60;
+  const line=(side,i,yy)=>{const p=ex.best[side]-side*i,d=ex.depth[side][p],c=side>0?BUYC:SELLC,bw=Math.min(1,d/mx)*(w-150);
+    g.globalAlpha=.22;g.fillStyle=c;g.fillRect(66,yy+3,bw,rh-6);g.globalAlpha=1;
+    const mine=own(side,p,YOU),his=own(side,p,9);if(his){g.fillStyle=BOTC;g.fillRect(66,yy+3,Math.max(5,Math.min(1,his/mx)*(w-150)),rh-6)}if(mine){g.fillStyle=INK;g.fillRect(66+(his?Math.min(1,his/mx)*(w-150)+2:0),yy+3,Math.max(5,Math.min(1,mine/mx)*(w-150)),rh-6)}
+    txt(g,eur(p),0,yy+17,15,c,'left',600);if(d)txt(g,d,w-(mine||his?44:0),yy+17,15,INK,'right');if(mine)txt(g,'you',w,yy+17,14,INK,'right',600);else if(his)txt(g,'bot',w,yy+17,14,BOTC,'right',600)};
+  for(let i=0;i<n;i++)line(-1,i,h/2-23-(i+1)*rh);for(let i=0;i<n;i++)line(1,i,h/2+23+i*rh);
+  g.fillStyle=RULE;g.fillRect(0,h/2-21,w,1);g.fillRect(0,h/2+20,w,1);txt(g,'▲ sellers   ▼ buyers',0,h/2+5,14,SOFT);txt(g,`gap ${ex.ask-ex.bid} ct`,w,h/2+5,14,INK,'right',600)}
+function chart(){
+  const [g,w,h]=ctx('chart'),R=day.rows,a=Math.max(0,R.length-700),v=R.slice(a),R0=58,W1=w-R0-8;let lo=1e9,hi=0;for(const r of v){lo=Math.min(lo,r[1]);hi=Math.max(hi,r[2])}const md=(lo+hi)/2,hf=Math.max(11,(hi-lo)/2+3);lo=md-hf;hi=md+hf;
+  const X=i=>(i-a)/700*W1,Y=p=>8+(hi-p)/(hi-lo)*(h-16);
+  for(let p=Math.ceil(lo/10)*10;p<=hi;p+=10){g.fillStyle=RULE;g.fillRect(0,Y(p),W1,1);txt(g,eur(p),w,Y(p)+5,14,SOFT,'right')}
+  g.beginPath();v.forEach((r,i)=>g.lineTo(X(a+i),Y(r[2])));for(let i=v.length-1;i>=0;i--)g.lineTo(X(a+i),Y(v[i][1]));g.fillStyle='#0f1f2e2b';g.fill();
+  g.beginPath();v.forEach((r,i)=>g.lineTo(X(a+i),Y((r[1]+r[2])/2)));g.strokeStyle=INK;g.lineWidth=2;g.stroke();
+  const mark=(b,c,r)=>{for(let k=b.actions.length-1;k>=0;k--){const [n,sd,q,p]=b.actions[k];if(n<a)break;const x=X(n),y=Y(p);g.beginPath();g.moveTo(x,y-sd*r);g.lineTo(x-r,y+sd*r);g.lineTo(x+r,y+sd*r);g.closePath();g.fillStyle=c;g.fill();if(b===you){g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke()}}};
+  g.globalAlpha=.55;mark(bot,BOTC,4);g.globalAlpha=1;mark(you,sideCol(),7);
+  txt(g,'▲ bought  ▼ sold',2,h-6,14,SOFT);txt(g,'bot',128,h-6,14,BOTC,'left',600);txt(g,'you',156,h-6,14,INK,'left',600)}
+const sideCol=()=>INK;
+function money(){
+  const [g,w,h]=ctx('money'),W1=w-66;let lo=-50,hi=50;for(const b of[you,bot])for(const [,p] of b.curve){lo=Math.min(lo,p);hi=Math.max(hi,p)}
+  const X=n=>(n-WARM)/(LEN-WARM)*W1,Y=p=>16+(hi-p)/(hi-lo)*(h-28);g.fillStyle='#0f1f2e55';g.fillRect(0,Y(0),W1,1);
+  const ends=[];for(const [b,c,nm] of[[bot,BOTC,'bot'],[you,INK,'you']]){g.beginPath();g.moveTo(0,Y(0));b.curve.forEach(([n,p])=>g.lineTo(X(n),Y(p)));g.strokeStyle=c;g.lineWidth=2.5;g.stroke();const l=b.curve[b.curve.length-1]||[WARM,0];ends.push([X(l[0])+6,Y(l[1])+5,nm,c])}
+  if(Math.abs(ends[0][1]-ends[1][1])<16){const u=ends[0][1]<=ends[1][1]?0:1,m=Math.max(20,Math.min(h-12,(ends[0][1]+ends[1][1])/2));ends[u][1]=m-8;ends[1-u][1]=m+8}
+  ends.forEach(([x,y,n,c])=>txt(g,n,x,y,15,c,'left',600));txt(g,'Profit',0,13,14,SOFT)}
+
+// ---------------------------------------------------------------- results
+const T=D.test,N=T.patient_ai.days;
+$('t1').textContent=`The first bot jumped in whenever its forecast was strong. It was right on ${Math.round(D.trips.right*100)}% of its trades, and it still lost ${Math.abs(T.impatient.per_day).toFixed(2)} a day.`;
+$('t2').textContent=`On average the price moved ${D.trips.moved_cents.toFixed(1)} cents its way. But trading right away means buying at the higher price and selling at the lower one, and that cost ${D.trips.cost_cents.toFixed(1)} cents. The second bot uses the same forecast, but waits with its own offers and lets others come to it.`;
+const bars=(el,L)=>{const lo=Math.min(0,...L.map(x=>x[1])),hi=Math.max(...L.map(x=>x[1])),r=hi-lo;el.innerHTML=L.map(([n,v,c])=>`<div class="bar"><span>${n}</span><strong>${sg(v)}</strong><i><b style="--c:${c};--l:${(Math.min(0,v)-lo)/r*100}%;--wd:${Math.max(.4,Math.abs(v)/r*100)}%"></b></i></div>`).join('')};
+bars($('cmp'),[['Waits, uses the forecast',T.patient_ai.per_day,BOTC],['Waits, no forecast',T.patient_blind.per_day,'#8b9aa8'],['Buys in the morning, sells in the evening',T.hold.per_day,'#8b9aa8'],['Acts at once, uses the forecast',T.impatient.per_day,SELLC],['Flips a coin',T.random.per_day,'#8b9aa8'],['Follows the trend',T.trend.per_day,'#8b9aa8']]);
+$('cmp').insertAdjacentHTML('beforeend','<p>Average profit per test day, after the spread and fees.</p>');
+$('t3').textContent=`Each dot is one simulated day. With the forecast, the patient bot earned more than its twin without it on ${D.adds.better_days} of ${N} days: ${D.adds.per_day.toFixed(2)} more on average.`;
+$('t3b').textContent=`Settings were chosen on 30 other days, so nothing was fitted to these.`;
+function dots(){const [g,w,h]=ctx('dots'),S=[['with forecast',D.days.patient_ai,BOTC],['without',D.days.patient_blind,SOFT],['acts at once',D.days.impatient,SELLC]],hi=Math.ceil(Math.max(...S[0][1])/10)*10,lo=-10,Y=v=>10+(hi-v)/(hi-lo)*(h-24),W1=w-44-104;
+  for(let v=0;v<=hi;v+=20){g.fillStyle=v?RULE:'#0f1f2e88';g.fillRect(44,Y(v),W1,1);txt(g,v,36,Y(v)+5,14,SOFT,'right')}
+  S.forEach(([n,a,c])=>{g.fillStyle=c;a.forEach((v,i)=>{g.beginPath();g.arc(48+i/99*(W1-8),Y(v),3.6,0,7);g.fill()});const m=a.reduce((x,y)=>x+y,0)/a.length;txt(g,n,w-98,Y(m)+5,15,c,'left',600)})}
+const W=Object.fromEntries(D.who.map(x=>[x.name,x.profit]));
+$('t4').textContent=`On an exchange, one trader's gain is another's loss: before fees, these bars add up to zero. The informed traders, who roughly know what the share is worth, earn the most. The bot lives off the impatient ones, who pay for speed, and loses a little to the informed ones.`;
+bars($('who'),D.who.map(x=>[x.name[0].toUpperCase()+x.name.slice(1),x.profit,x.name==='our bot'?BOTC:'#8b9aa8']));$('who').insertAdjacentHTML('beforeend','<p>Profit per day and group, before fees.</p>');
+const ST=D.stress,L20=ST['forecast arrives 20 steps late'].with,L5=ST['forecast arrives 5 steps late'].with,FE=ST['fees five times higher'];
+$('t5').textContent=`Speed matters most. If the forecast arrives 20 steps late, almost nothing of its value is left. With five times the fees, the bot without a forecast loses money.`;
+$('st').innerHTML='<tr><th>Market</th><th>With forecast</th><th>Without</th></tr>'+[['As tested',{with:T.patient_ai,without:T.patient_blind}],...Object.entries(ST)].map(([k,v])=>`<tr><td>${k[0].toUpperCase()+k.slice(1)}</td><td><b>${sg(v.with.per_day)}</b></td><td>${sg(v.without.per_day)}</td></tr>`).join('');
+const MM=D.model.models;$('t6').textContent=`Three models were compared on days they had not seen. A plain linear model did as well as boosted trees and a neural network (all three guess the direction right about ${Math.round(MM.linear.right_direction*100)}% of the time), so the bot uses the simple one.`;
+fresh(9001);dots();addEventListener('resize',()=>{draw();dots()});document.fonts&&document.fonts.ready.then(()=>{draw();dots()});
+</script>
+</body>
+</html>
